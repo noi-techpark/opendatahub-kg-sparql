@@ -31,7 +31,7 @@ jobs:
       - name: Configure
         run: cp .env.example .env
       - name: Test
-        run: docker-compose --no-ansi build --pull
+        run: docker compose --ansi never build --pull
 
   # deploy-test:
   #   runs-on: ubuntu-22.04
