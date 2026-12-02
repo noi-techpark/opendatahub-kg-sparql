@@ -14,24 +14,26 @@ jobs:
       - name: REUSE Compliance Check
         uses: fsfe/reuse-action@v1
 
+  # Deploy test (https://sparql.opendatahub.testingmachine.eu) to the Scaleway bucket eu.testingmachine.opendatahub.sparql (project opendatahub-test,
+  # noi-techpark/infrastructure), served at http://eu.testingmachine.opendatahub.sparql.s3-website.fr-par.scw.cloud
+  # behind the AWS Caddy proxy-test. The key is opendatahub-test-ci.
   deploy-test:
     runs-on: ubuntu-22.04
     if: github.ref == 'refs/heads/main'
     needs: test
     concurrency: deploy-test
     env:
-      AWS_S3_BUCKET_NAME : 'eu.testingmachine.opendatahub.sparql'
+      SCW_S3_BUCKET_NAME: 'eu.testingmachine.opendatahub.sparql'
     steps:
       - name: Checkout source code
         uses: actions/checkout@v2
 
-      - name: Sync to S3 bucket
-        uses: noi-techpark/github-actions/aws-s3-bucket-sync@v2
+      - name: Sync to Scaleway bucket
+        uses: noi-techpark/github-actions/scw-s3-bucket-sync@v3
         with:
-          access-key-id: ${{ secrets.AWS_S3_ACCESS_KEY_ID }}
-          secret-access-key: ${{ secrets.AWS_S3_SECRET_ACCESS_KEY }}
-          region: ${{ env.AWS_REGION }}
-          s3-bucket-name: ${{ env.AWS_S3_BUCKET_NAME }}
+          scw-access-key: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
+          scw-secret-key: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
+          s3-bucket-name: ${{ env.SCW_S3_BUCKET_NAME }}
           folder: ./website
 
   deploy-prod:
